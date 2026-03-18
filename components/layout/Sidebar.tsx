@@ -16,6 +16,8 @@ import {
   Search,
   PlusCircle,
   LogOut,
+  Sun,
+  Moon,
   LucideIcon
 } from "lucide-react";
 
@@ -83,6 +85,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import Image from "next/image";
 
 interface SidebarProps {
@@ -93,6 +96,7 @@ interface SidebarProps {
 export default function Sidebar({ isMobile, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
 
   const toggleExpand = (name: string) => {
@@ -257,9 +261,23 @@ export default function Sidebar({ isMobile, onClose }: SidebarProps) {
             <div className="text-sm font-black text-foreground truncate leading-none mb-1">{user?.name || "Chioma"}</div>
             <div className="text-[10px] text-muted-foreground font-black uppercase tracking-widest truncate">{user?.role || "Administrator"}</div>
           </div>
-          <button onClick={logout} className="p-1.5 hover:bg-rose-500/20 rounded-lg transition-colors text-muted-foreground/50 hover:text-rose-500">
-            <LogOut size={16} />
-          </button>
+          
+          <div className="flex items-center gap-1">
+            <button 
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="md:hidden p-2 hover:bg-brand-500/10 rounded-lg transition-colors text-muted-foreground hover:text-brand-500"
+              title="Toggle Theme"
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button className="md:hidden p-2 hover:bg-brand-500/10 rounded-lg transition-colors text-muted-foreground hover:text-brand-500 relative">
+              <Bell size={16} />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full border border-card"></span>
+            </button>
+            <button onClick={logout} className="p-2 hover:bg-rose-500/10 rounded-lg transition-colors text-muted-foreground hover:text-rose-500">
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
         
         <button className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-brand-500 hover:bg-brand-600 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-brand-500/20 active:scale-95 text-xs">
