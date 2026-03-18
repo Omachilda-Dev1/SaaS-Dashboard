@@ -31,7 +31,7 @@ export function SessionsAreaChart() {
             <Area 
               type="monotone" 
               dataKey="sessions" 
-              stroke="#635BFF" 
+              stroke="#12560A" 
               strokeWidth={3} 
               fillOpacity={1} 
               fill="url(#colorSessions)" // Referencing the gradient explicitly!

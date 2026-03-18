@@ -1,19 +1,35 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { Moon, Sun, Monitor, User as UserIcon, ShieldAlert } from "lucide-react";
 import { Role } from "@/types";
+import PageWrapper from "@/components/ui/PageWrapper";
+import { 
+  Settings as SettingsIcon, 
+  Palette, 
+  Lock, 
+  Check,
+  Moon, 
+  Sun, 
+  Monitor, 
+  ShieldAlert,
+  CreditCard
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function SettingsPage() {
-  // MUTATION EXAMLE: We are grabbing not just the data, but the Context setter modifiers!
   const { theme, setTheme } = useTheme();
-  const { user, login } = useAuth(); // We use the `login` function to "trick" Context into rewriting our role
+  const { user, login } = useAuth();
+  const [activeTab, setActiveTab] = useState("general");
 
-  // Helper to re-login the user specifically as a different role to test Role Based UI
+  const tabs = [
+    { id: "general", label: "General", icon: SettingsIcon },
+    { id: "appearance", label: "Appearance", icon: Palette },
+    { id: "security", label: "Security", icon: Lock },
+    { id: "billing", label: "Billing", icon: CreditCard },
+  ];
+
   const switchRole = (newRole: Role) => {
     if (user?.email) {
       login(user.email, newRole);
@@ -21,96 +37,148 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 pb-8 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Settings
-        </h1>
-        <p className="text-foreground/60 text-sm mt-1">
-          Manage your application preferences and test dashboard states.
-        </p>
-      </div>
+    <PageWrapper>
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Settings</h1>
+          <p className="text-muted-foreground mt-1">Manage your workspace preferences and account security.</p>
+        </div>
 
-      <div className="grid gap-6">
-        {/* Appearance Settings UI Layer */}
-        <Card className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <h3 className="text-lg font-bold tracking-tight text-foreground">Appearance</h3>
-              <p className="text-sm text-foreground/60 mt-1 mb-6">
-                Customize the visual theme of the dashboard seamlessly.
-              </p>
-            </div>
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Tabs Sidebar */}
+          <div className="lg:w-64 shrink-0 space-y-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all",
+                  activeTab === tab.id 
+                    ? "bg-brand-500 text-white shadow-lg shadow-brand-500/20" 
+                    : "text-muted-foreground hover:bg-surface-50 dark:hover:bg-surface-800 hover:text-foreground"
+                )}
+              >
+                <tab.icon size={18} />
+                {tab.label}
+              </button>
+            ))}
           </div>
-          
-          <div className="flex items-center gap-3">
-            <Button 
-              variant={theme === "light" ? "primary" : "outline"} 
-              onClick={() => setTheme("light")}
-              className="w-32 gap-2"
-            >
-              <Sun size={16} /> Light
-            </Button>
-            <Button 
-              variant={theme === "dark" ? "primary" : "outline"} 
-              onClick={() => setTheme("dark")}
-              className="w-32 gap-2"
-            >
-              <Moon size={16} /> Dark
-            </Button>
-            <Button 
-              variant={theme === "system" ? "primary" : "outline"} 
-              onClick={() => setTheme("system")}
-              className="w-32 gap-2"
-            >
-              <Monitor size={16} /> System
-            </Button>
-          </div>
-        </Card>
 
-        {/* Developer Sandbox Panel */}
-        <Card className="p-6 border-brand-500/20 bg-brand-500/5">
-          <div className="flex items-start justify-between">
-            <div>
-              <h3 className="text-lg font-bold tracking-tight text-brand-600 dark:text-brand-400 flex items-center gap-2">
-                <ShieldAlert size={20} /> Developer Demo Tools
-              </h3>
-              <p className="text-sm text-foreground/70 mt-1 mb-6">
-                Instantly switch your active user Role globally. Afterward, navigate back to the <strong>Users</strong> page to see the Action buttons magically disappear!
-              </p>
-            </div>
+          {/* Content Area */}
+          <div className="flex-1 space-y-8">
+            {activeTab === "general" && (
+              <div className="bg-card p-8 rounded-3xl border border-border shadow-sm space-y-8">
+                <div className="space-y-6">
+                  <h3 className="font-bold text-xl">General Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Workspace Name</label>
+                      <input 
+                        type="text" 
+                        defaultValue="My Enterprise SaaS" 
+                        className="w-full bg-surface-50 dark:bg-surface-800/50 border border-border rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-brand-500/50 outline-none transition-all"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Contact Email</label>
+                      <input 
+                        type="email" 
+                        defaultValue="admin@saasbase.com" 
+                        className="w-full bg-surface-50 dark:bg-surface-800/50 border border-border rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-brand-500/50 outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-border space-y-6">
+                  <h3 className="font-bold text-xl text-brand-500 flex items-center gap-2">
+                    <ShieldAlert size={20} /> Developer Demo Tools
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed italic">
+                    Instantly switch your active user role globally to test the RBAC (Role-Based Access Control) system.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    {["admin", "editor", "viewer"].map((role) => (
+                      <button
+                        key={role}
+                        onClick={() => switchRole(role as Role)}
+                        className={cn(
+                          "px-6 py-2.5 rounded-xl text-xs font-bold transition-all border shadow-sm flex items-center gap-2",
+                          user?.role === role 
+                            ? "bg-brand-500 text-white border-brand-500" 
+                            : "bg-surface-50 dark:bg-surface-800 text-foreground border-border hover:bg-surface-100"
+                        )}
+                      >
+                        {user?.role === role && <Check size={14} />}
+                        <span className="capitalize">{role}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-border flex justify-end">
+                    <button className="px-8 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-brand-500/20 active:scale-95">
+                        Save Changes
+                    </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "appearance" && (
+              <div className="bg-card p-8 rounded-3xl border border-border shadow-sm space-y-8">
+                <h3 className="font-bold text-xl">Appearance</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    { id: "light", label: "Light Mode", icon: Sun },
+                    { id: "dark", label: "Dark Mode", icon: Moon },
+                    { id: "system", label: "System Default", icon: Monitor },
+                  ].map((mode) => (
+                    <button
+                      key={mode.id}
+                      onClick={() => setTheme(mode.id as "light" | "dark" | "system")}
+                      className={cn(
+                        "p-6 rounded-2xl flex flex-col items-center gap-4 transition-all border shadow-sm group",
+                        theme === mode.id 
+                          ? "bg-brand-500/5 border-brand-500 text-brand-500" 
+                          : "bg-surface-50 dark:bg-surface-800 text-muted-foreground border-border hover:bg-surface-100"
+                      )}
+                    >
+                      <div className={cn(
+                        "p-4 rounded-2xl transition-all",
+                        theme === mode.id ? "bg-brand-500 text-white shadow-lg" : "bg-card text-muted-foreground group-hover:scale-110"
+                      )}>
+                        <mode.icon size={32} />
+                      </div>
+                      <span className="text-sm font-bold uppercase tracking-wider">{mode.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "security" && (
+              <div className="bg-card p-8 rounded-3xl border border-border shadow-sm space-y-6 flex flex-col items-center text-center py-20">
+                <div className="w-20 h-20 bg-brand-500/10 text-brand-500 rounded-3xl flex items-center justify-center mb-4">
+                   <Lock size={40} />
+                </div>
+                <h3 className="font-bold text-2xl">Advanced Security Settings</h3>
+                <p className="text-muted-foreground max-w-sm">
+                  We&apos;ve moved security settings to a dedicated page for better management of sessions and 2FA.
+                </p>
+                <div className="pt-4">
+                   <a 
+                    href="/settings/security" 
+                    className="px-8 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-brand-500/20 active:scale-95 inline-block"
+                   >
+                     Go to Security Page
+                   </a>
+                </div>
+              </div>
+            )}
           </div>
-          
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            {/* The active button highlights green/puprple, others dim out using Context */}
-            <Button 
-              variant={user?.role === "admin" ? "primary" : "outline"} 
-              onClick={() => switchRole("admin")}
-              className={`w-full sm:w-auto gap-2 ${user?.role !== "admin" && "bg-background"}`}
-            >
-              <UserIcon size={16} /> Admin
-            </Button>
-            <Button 
-              variant={user?.role === "editor" ? "primary" : "outline"} 
-              onClick={() => switchRole("editor")}
-              className={`w-full sm:w-auto gap-2 ${user?.role !== "editor" && "bg-background"}`}
-            >
-              <UserIcon size={16} /> Editor
-            </Button>
-            <Button 
-              variant={user?.role === "viewer" ? "primary" : "outline"} 
-              onClick={() => switchRole("viewer")}
-              className={`w-full sm:w-auto gap-2 ${user?.role !== "viewer" && "bg-background"}`}
-            >
-              <UserIcon size={16} /> Viewer
-            </Button>
-          </div>
-          
-          <div className="mt-6 text-xs text-foreground/50 border-t border-brand-500/20 pt-4">
-            Currently logged in as: <strong className="text-foreground">{user?.email}</strong> — Global Role: <strong className="text-foreground uppercase">{user?.role}</strong>
-          </div>
-        </Card>
+        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }
+

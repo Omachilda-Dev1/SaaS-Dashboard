@@ -34,7 +34,7 @@ export function RevenueLineChart() {
             <Line 
               type="monotone" 
               dataKey="revenue" 
-              stroke="#635BFF" 
+              stroke="#12560A" 
               strokeWidth={3}
               dot={false}
               activeDot={{ r: 6, fill: "#12560A", strokeWidth: 0 }}

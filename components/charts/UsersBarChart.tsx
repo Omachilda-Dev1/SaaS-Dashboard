@@ -23,7 +23,7 @@ export function UsersBarChart() {
               cursor={{ fill: 'transparent' }}
             />
             {/* Using radius to curve the very top left/right edges of visually blocky bars for a modern look */}
-            <Bar dataKey="users" fill="#111827" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="users" fill="#0e4308" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

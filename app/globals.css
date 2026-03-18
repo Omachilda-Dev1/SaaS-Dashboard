@@ -9,6 +9,8 @@
     --card: #FFFFFF;
     --card-foreground: #051703;
     --border: #bce9b6;
+    --muted: #f3fcf2;
+    --muted-foreground: #12560A80;
   }
 
   .dark {
@@ -17,12 +19,27 @@
     --card: #0a2106;
     --card-foreground: #E0FBDD;
     --border: #153b0e;
+    --muted: #051703;
+    --muted-foreground: #E0FBDD99;
   }
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--foreground);
+    opacity: 0.5;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }

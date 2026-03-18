@@ -9,11 +9,12 @@ This dashboard is designed to provide a seamless management experience for SaaS 
 ## Key Features
 
 - Dynamic Analytics: Real-time data visualization using Recharts, including revenue trends, user growth, and session breakdowns.
-- Role-Based Access Control (RBAC): UI elements and actions are strictly gated based on user roles (Admin, Editor, Viewer).
-- Advanced UX Patterns: Implementation of Skeleton Loaders (Ghost UI) to improve perceived performance during data fetching.
-- Robust Form Validation: Login and data entry forms utilize Zod schemas and React Hook Form for type-safe, real-time error handling.
-- Theme Management: A global theme context allows for instant toggling between Light and Dark modes with persistent storage.
-- Modular Architecture: Highly decoupled component structure ensures maintainability and scalability.
+- Role-Based Access Control (RBAC): UI elements and actions are strictly gated based on user roles (Admin, Editor, Viewer) for a secure, enterprise-ready experience.
+- Granular Security Management: A dedicated security sub-page for managing Two-Factor Authentication, updating credentials, and monitoring active device sessions.
+- Personalized Identity: A full-featured user profile page that dynamically displays account information, role details, and avatars across the entire dashboard.
+- High-Contrast Theme System: A refined, theme-aware design system that ensures perfect visibility and a premium look in both light and dark modes, featuring optimized brand palettes.
+- Mobile-First Architecture: Fully responsive layout with a custom animated mobile sidebar and touch-optimized navigation elements.
+- Advanced UX Patterns: Implementation of Skeleton Loaders (Ghost UI) and Framer Motion animations to provide a fluid, high-performance feel.
 
 ## Tech Stack
 

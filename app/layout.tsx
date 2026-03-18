@@ -6,11 +6,8 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
-// Import our newly created shell components
-import Sidebar from "@/components/layout/Sidebar";
-import Navbar from "@/components/layout/Navbar";
+import Shell from "@/components/layout/Shell";
 
-// We load Inter (Google Fonts) on the server to prevent typography flashes
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -24,20 +21,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // suppressHydrationWarning is critical here because our ThemeProvider script modifies <html> classes asynchronously
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen bg-background text-foreground flex`}>
-        {/* We literally wrap the ENTIRE Application inside the Context Buckets. */}
+      <body className={`${inter.className} min-h-screen bg-background text-foreground flex overflow-x-hidden`}>
         <ThemeProvider>
           <AuthProvider>
-            <Sidebar />
-            <div className="flex-1 flex flex-col min-w-0">
-              <Navbar />
-              {/* `children` represents the actual page content (like /dashboard or /users) */}
-              <main className="flex-1 overflow-x-hidden p-6 overflow-y-auto">
-                {children}
-              </main>
-            </div>
+            <Shell>{children}</Shell>
           </AuthProvider>
         </ThemeProvider>
       </body>

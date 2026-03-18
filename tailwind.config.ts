@@ -15,11 +15,20 @@ const config: Config = {
         card: "var(--card)",
         "card-foreground": "var(--card-foreground)",
         border: "var(--border)",
+        muted: {
+          DEFAULT: "var(--muted)",
+          foreground: "var(--muted-foreground)",
+        },
         brand: {
-          50: "#f3fcf2",
-          100: "#e0fbdd",
+          50: "#F3FCF2",
+          100: "#E0FBDD",
+          200: "#C1F7BC",
+          300: "#92F08B",
+          400: "#4ADE80",
           500: "#12560A", // Forest green Accent
-          600: "#0e4308",
+          600: "#0E4308",
+          700: "#0A3206",
+          800: "#072404",
           900: "#051703",
         },
         surface: {

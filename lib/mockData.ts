@@ -53,7 +53,7 @@ export const sessionsChartData: ChartData[] = [
 export const planRevenueData: PlanRevenue[] = [
   { name: "Free", value: 0, color: "#9CA3AF" }, // Tailwind gray-400
   { name: "Pro", value: 45000, color: "#12560A" }, // Brand color
-  { name: "Enterprise", value: 17000, color: "#111827" }, // Tailwind gray-900
+  { name: "Enterprise", value: 17000, color: "#0e4308" }, // brand-600
 ];
 
 export const usersTableData: User[] = [
