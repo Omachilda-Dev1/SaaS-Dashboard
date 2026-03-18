@@ -5,7 +5,6 @@ import { useTheme } from "@/context/ThemeContext";
 import { usePathname } from "next/navigation";
 import { Bell, Moon, Sun, LogOut, Search, Command, ChevronDown, Menu } from "lucide-react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
 
 interface NavbarProps {
   onMenuClick: () => void;
