@@ -104,7 +104,7 @@ export default function UsersPage() {
       {/* Educational banner embedded smoothly inside the UI! */}
       <div className="mt-8 p-4 bg-brand-500/10 border border-brand-500/20 rounded-lg text-sm text-brand-600 dark:text-brand-400">
         <strong>Learning Note:</strong> You are currently viewing this page as an <strong>{currentUser?.role || 'admin'}</strong>. 
-        Notice how the Action buttons on the right side of the table conditionally render (or don't render) based specifically on your role state extracted from the `AuthContext`!
+        Notice how the Action buttons on the right side of the table conditionally render (or don&apos;t render) based specifically on your role state extracted from the `AuthContext`!
       </div>
     </div>
   );

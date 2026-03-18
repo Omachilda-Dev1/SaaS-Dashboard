@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { usePathname } from "next/navigation";
 import { Bell, Moon, Sun, LogOut } from "lucide-react";
+import Image from "next/image";
 
 export default function Navbar() {
   // Using our Context Hooks to cleanly pull global data into this specific component!
@@ -36,10 +37,12 @@ export default function Navbar() {
 
         {/* User Profile Mini-Card */}
         <div className="flex items-center gap-3 border-l border-border pl-4 ml-1">
-          <img 
-            src={user?.avatarUrl || "https://i.pravatar.cc/150"} 
+          <Image 
+            src={user?.avatarUrl || "https://images.unsplash.com/photo-1523824921871-d6f1a15151f1?w=150&h=150&fit=crop&crop=faces"} 
             alt="Avatar" 
-            className="w-8 h-8 rounded-full border border-border" 
+            width={32}
+            height={32}
+            className="rounded-full border border-border" 
           />
           <div className="hidden sm:block text-sm">
             <p className="font-medium text-foreground leading-none mb-1">{user?.name || "Guest"}</p>

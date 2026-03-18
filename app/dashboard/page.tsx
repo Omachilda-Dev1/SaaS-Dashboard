@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
 import { kpiData } from "@/lib/mockData";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { RevenueLineChart } from "@/components/charts/RevenueLineChart";
@@ -11,7 +10,6 @@ import { UsersBarChart } from "@/components/charts/UsersBarChart";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
 
   // Simulate a 1.2 second network delay to show off our beautiful skeletons
@@ -39,7 +37,7 @@ export default function DashboardPage() {
           Overview
         </h1>
         <p className="text-foreground/60 text-sm mt-1">
-          Welcome back, <span className="font-medium text-foreground">{user?.name}</span>. Here's what's happening today.
+          Welcome back to your dashboard overview. Here&apos;s what&apos;s happening with your project today.
         </p>
       </div>
 
