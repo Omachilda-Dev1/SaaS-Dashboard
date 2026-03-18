@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SaaS Admin Analytics Dashboard
+
+A professional-grade administrative dashboard built with Next.js 14, focused on high performance, type safety, and a premium user experience. This project serves as a comprehensive example of modern frontend architecture, featuring real-time data visualization, robust form validation, and role-based access control.
+
+## Project Overview
+
+This dashboard is designed to provide a seamless management experience for SaaS administrators. It leverages the latest features of the Next.js App Router and utilizes a custom-built design system powered by Tailwind CSS. The interface is optimized for both light and dark modes, with a specific focus on high-contrast accessibility and smooth transitions.
+
+## Key Features
+
+- Dynamic Analytics: Real-time data visualization using Recharts, including revenue trends, user growth, and session breakdowns.
+- Role-Based Access Control (RBAC): UI elements and actions are strictly gated based on user roles (Admin, Editor, Viewer).
+- Advanced UX Patterns: Implementation of Skeleton Loaders (Ghost UI) to improve perceived performance during data fetching.
+- Robust Form Validation: Login and data entry forms utilize Zod schemas and React Hook Form for type-safe, real-time error handling.
+- Theme Management: A global theme context allows for instant toggling between Light and Dark modes with persistent storage.
+- Modular Architecture: Highly decoupled component structure ensures maintainability and scalability.
+
+## Tech Stack
+
+- Framework: Next.js 14 (App Router)
+- Language: TypeScript
+- Styling: Tailwind CSS
+- Icons: Lucide React
+- Charts: Recharts
+- Form Logic: React Hook Form / Zod
+- State Management: React Context API
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+Ensure you have Node.js and npm installed on your machine.
+
+### Installation
+
+1. Clone the repository to your local machine.
+2. Navigate to the project directory and install dependencies:
+
+```bash
+npm install
+```
+
+### Running the Development Server
+
+Start the development server with:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The application will be available at http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture and Design Decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project prioritizes clean code and senior-level architectural patterns:
 
-## Learn More
+- Separation of Concerns: Business logic is separated from UI components, with mock data centralized in a dedicated library.
+- Custom Typography: Utilizes the Inter font family for maximum readability across all screen sizes.
+- SVG Optimization: All charts are responsive and utilize custom SVG gradients for a premium aesthetic.
+- Zero Layout Shift: Skeletons are sized to match the exact dimensions of final components to prevent jarring layout jumps during hydration.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+License: MIT
