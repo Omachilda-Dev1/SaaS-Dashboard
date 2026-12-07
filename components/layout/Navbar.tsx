@@ -1,96 +1,178 @@
 "use client";
 
-import { useAuth } from "@/context/AuthContext";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Bell, Menu, Moon, Plus, Search, Sun, AlertTriangle, Info, AlertOctagon } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
-import { usePathname } from "next/navigation";
-import { Bell, Moon, Sun, LogOut, Search, Command, ChevronDown, Menu } from "lucide-react";
-import Image from "next/image";
+import { useHotel } from "@/context/HotelContext";
+import { useUI } from "@/context/UIContext";
+import { useAuth } from "@/context/AuthContext";
+import { buildAlerts, guestName } from "@/lib/hotel";
+import { fmtDate, fmtDateLong, todayISO } from "@/lib/dates";
+import { ROLE_LABEL } from "@/lib/permissions";
+import { Button } from "@/components/ui/Button";
+import { ResStatusBadge } from "@/components/ui/Badge";
+import type { StaffRole } from "@/types/hotel";
+import { cn } from "@/lib/utils";
 
-interface NavbarProps {
-  onMenuClick: () => void;
+function useClickAway(ref: React.RefObject<HTMLElement>, onAway: () => void) {
+  useEffect(() => {
+    const h = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && onAway();
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [ref, onAway]);
 }
 
-export default function Navbar({ onMenuClick }: NavbarProps) {
-  const { user, logout } = useAuth();
+export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
   const { theme, setTheme } = useTheme();
-  
-  const pathname = usePathname();
-  if (pathname === "/login") return null;
+  const { state, ready } = useHotel();
+  const { user, switchRole } = useAuth();
+  const { openReservation, newReservation } = useUI();
+  const [q, setQ] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useClickAway(searchRef, () => setSearchOpen(false));
+  useClickAway(bellRef, () => setBellOpen(false));
 
-  const getPageTitle = (path: string) => {
-    if (path === "/dashboard" || path === "/") return "Overview";
-    const segment = path.split("/").filter(Boolean).pop();
-    return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : "Overview";
-  };
+  const today = todayISO();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isDark = mounted && (theme === "dark" || (theme === "system" && document.documentElement.classList.contains("dark")));
+  const canBook = user && ["owner", "manager", "front_desk"].includes(user.role);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const alerts = useMemo(() => (ready && canBook ? buildAlerts(state, today) : []), [state, ready, today, canBook]);
+
+  const results = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!ready || term.length < 2) return [];
+    const guestsById = new Map(state.guests.map((g) => [g.id, g]));
+    const roomsById = new Map(state.rooms.map((r) => [r.id, r]));
+    return state.reservations
+      .filter((r) => {
+        const g = guestsById.get(r.guestId);
+        const room = r.roomId ? roomsById.get(r.roomId) : undefined;
+        return `${r.code} ${guestName(g)} ${g?.phone} ${g?.email} ${room ? "room " + room.number : ""}`.toLowerCase().includes(term);
+      })
+      .sort((a, b) => Math.abs(new Date(a.checkIn).getTime() - Date.now()) - Math.abs(new Date(b.checkIn).getTime() - Date.now()))
+      .slice(0, 7)
+      .map((r) => ({ r, g: guestsById.get(r.guestId), room: r.roomId ? roomsById.get(r.roomId) : undefined }));
+  }, [q, state, ready]);
+
+  const levelIcon = { critical: AlertOctagon, warning: AlertTriangle, info: Info };
+  const levelColor = { critical: "text-bad", warning: "text-warn", info: "text-info" };
 
   return (
-    <header className="h-16 lg:h-20 border-b border-border bg-card/80 backdrop-blur-md flex items-center justify-between px-4 lg:px-8 shrink-0 z-10 sticky top-0 transition-all duration-300">
-      <div className="flex items-center gap-3 lg:gap-8 flex-1">
-        <button 
-          onClick={onMenuClick}
-          className="p-2 -ml-2 rounded-xl hover:bg-surface-100 dark:hover:bg-surface-800 md:hidden text-foreground transition-all"
-        >
-          <Menu size={20} />
-        </button>
-        <div className="text-lg lg:text-xl font-bold text-foreground tracking-tight truncate max-w-[120px] sm:max-w-none">
-          {getPageTitle(pathname)}
-        </div>
-        
-        <div className="hidden lg:flex items-center flex-1 max-w-md relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-brand-500 transition-colors" size={18} />
-          <input 
-            type="text" 
-            placeholder="Search for data, users, or reports..." 
-            className="w-full bg-surface-50 dark:bg-brand-900/40 border border-transparent focus:border-brand-500/50 focus:bg-card rounded-2xl py-2.5 pl-11 pr-16 text-sm transition-all outline-none shadow-sm group-hover:bg-surface-100 dark:group-hover:bg-surface-800 placeholder:text-muted-foreground/60 text-foreground"
+    <header className="h-14 border-b border-border bg-bg/80 backdrop-blur flex items-center gap-3 px-4 lg:px-6 shrink-0 sticky top-0 z-40">
+      <button onClick={onMenuClick} className="p-1.5 -ml-1.5 rounded-md hover:bg-muted md:hidden" aria-label="Open menu">
+        <Menu size={20} />
+      </button>
+
+      <div className="hidden lg:block text-sm text-fg-muted whitespace-nowrap">{fmtDateLong(today)}</div>
+
+      {canBook && (
+        <div ref={searchRef} className="relative flex-1 max-w-md lg:ml-4">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
+            onFocus={() => setSearchOpen(true)}
+            placeholder="Search guest, booking code, phone, room…"
+            className="w-full h-9 rounded-lg border border-border bg-card pl-9 pr-12 text-sm placeholder:text-fg-muted/70 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            aria-label="Search reservations"
           />
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-card text-[10px] font-bold text-muted-foreground shadow-sm">
-            <Command size={10} />
-            K
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 lg:gap-4">
-        <button 
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="hidden md:flex p-2.5 rounded-2xl bg-surface-50 dark:bg-surface-800/50 border border-border/50 text-muted-foreground hover:text-brand-500 transition-all group shadow-sm"
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
-
-        <button className="hidden md:flex relative p-2.5 rounded-2xl bg-surface-50 dark:bg-surface-800/50 border border-border/50 text-muted-foreground hover:text-brand-500 transition-all group shadow-sm">
-          <Bell size={20} className="group-hover:animate-ring" />
-          <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-card"></span>
-        </button>
-
-        <div className="flex items-center gap-3 lg:pl-4 lg:border-l lg:border-border/50 lg:ml-2 group cursor-pointer">
-          <div className="relative">
-            <div className="w-9 h-9 lg:w-10 h-10 rounded-xl lg:rounded-2xl bg-brand-500/10 flex items-center justify-center text-brand-500 font-bold border border-brand-500/20 overflow-hidden">
-               <Image 
-                src={user?.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop"} 
-                alt="Avatar" 
-                width={40}
-                height={40}
-                className="object-cover"
-              />
+          <kbd className="hidden sm:block absolute right-2.5 top-1/2 -translate-y-1/2 text-2xs text-fg-muted border border-border rounded px-1.5 bg-subtle">Ctrl K</kbd>
+          {searchOpen && q.trim().length >= 2 && (
+            <div className="absolute mt-1.5 w-full rounded-xl border border-border bg-card shadow-pop py-1.5 animate-fade-in">
+              {results.length === 0 ? (
+                <div className="px-3 py-6 text-center text-sm text-fg-muted">No reservations match “{q}”</div>
+              ) : (
+                results.map(({ r, g, room }) => (
+                  <button
+                    key={r.id}
+                    onClick={() => { openReservation(r.id); setSearchOpen(false); setQ(""); }}
+                    className="w-full text-left px-3 py-2 hover:bg-muted flex items-center gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium truncate">{guestName(g)}</div>
+                      <div className="text-xs text-fg-muted">{r.code} · {fmtDate(r.checkIn)} → {fmtDate(r.checkOut)}{room ? ` · Room ${room.number}` : ""}</div>
+                    </div>
+                    <ResStatusBadge status={r.status} />
+                  </button>
+                ))
+              )}
             </div>
-            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 lg:w-3.5 lg:h-3.5 bg-emerald-500 rounded-lg border-2 border-card"></div>
-          </div>
-          <div className="hidden sm:block text-left">
-            <p className="text-sm font-bold text-foreground leading-none mb-1 group-hover:text-brand-500 transition-colors">{user?.name || "Chioma Admin"}</p>
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider tabular-nums">{user?.role || "Developer"}</p>
-          </div>
-          <ChevronDown size={14} className="hidden lg:block text-muted-foreground group-hover:text-brand-500 transition-colors" />
+          )}
         </div>
+      )}
 
-        <button 
-          onClick={logout}
-          className="hidden sm:flex ml-2 p-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white transition-all shadow-sm"
-          title="Log out"
-        >
-          <LogOut size={20} />
+      <div className="ml-auto flex items-center gap-1.5">
+        {/* Demo helper: preview the product as different staff roles */}
+        {user && (
+          <select
+            value={user.role}
+            onChange={(e) => switchRole(e.target.value as StaffRole)}
+            className="hidden xl:block h-8 rounded-md border border-border bg-card px-2 text-xs text-fg-muted"
+            aria-label="Preview as role"
+            title="Preview the app as another role"
+          >
+            {(Object.keys(ROLE_LABEL) as StaffRole[]).map((r) => <option key={r} value={r}>View as: {ROLE_LABEL[r]}</option>)}
+          </select>
+        )}
+
+        <button onClick={() => setTheme(isDark ? "light" : "dark")} className="p-2 rounded-md text-fg-muted hover:text-fg hover:bg-muted" aria-label="Toggle theme">
+          {isDark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
+
+        {canBook && (
+          <div ref={bellRef} className="relative">
+            <button onClick={() => setBellOpen((o) => !o)} className="relative p-2 rounded-md text-fg-muted hover:text-fg hover:bg-muted" aria-label={`${alerts.length} alerts`}>
+              <Bell size={17} />
+              {alerts.length > 0 && <span className="absolute top-1 right-1 min-w-[15px] h-[15px] rounded-full bg-bad-bg text-white text-[10px] font-semibold flex items-center justify-center px-1 tnum">{alerts.length}</span>}
+            </button>
+            {bellOpen && (
+              <div className="absolute right-0 mt-1.5 w-[340px] rounded-xl border border-border bg-card shadow-pop animate-fade-in">
+                <div className="px-4 py-3 border-b border-border text-sm font-semibold">Needs attention</div>
+                <div className="max-h-[360px] overflow-y-auto scroll-thin py-1">
+                  {alerts.length === 0 && <div className="px-4 py-8 text-center text-sm text-fg-muted">All clear. Nothing needs you right now.</div>}
+                  {alerts.map((a) => {
+                    const Icon = levelIcon[a.level];
+                    return (
+                      <Link key={a.id} href={a.href} onClick={() => setBellOpen(false)} className="flex gap-3 px-4 py-2.5 hover:bg-muted">
+                        <Icon size={16} className={cn("shrink-0 mt-0.5", levelColor[a.level])} />
+                        <div>
+                          <div className="text-sm font-medium">{a.title}</div>
+                          <div className="text-xs text-fg-muted">{a.detail}</div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {canBook && (
+          <Button variant="primary" size="sm" onClick={() => newReservation()} className="ml-1">
+            <Plus size={15} /> <span className="hidden sm:inline">New booking</span>
+          </Button>
+        )}
       </div>
     </header>
   );
