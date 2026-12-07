@@ -16,7 +16,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Check localStorage on mount
-    const savedTheme = localStorage.getItem("saas-theme") as Theme | null;
+    const savedTheme = localStorage.getItem("innflow-theme") as Theme | null;
     if (savedTheme) {
       setTheme(savedTheme);
     }
@@ -33,7 +33,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.add(theme);
     }
     
-    localStorage.setItem("saas-theme", theme);
+    localStorage.setItem("innflow-theme", theme);
   }, [theme]);
 
   // Provide the context to the rest of the app

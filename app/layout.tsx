@@ -2,30 +2,41 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
-// Import our completely isolated global context providers
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-
+import { HotelProvider } from "@/context/HotelContext";
+import { UIProvider } from "@/context/UIContext";
+import { ToastProvider } from "@/components/ui/Toast";
 import Shell from "@/components/layout/Shell";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "SaaS Admin Dashboard",
-  description: "Stripe-inspired SaaS Admin Analytics Dashboard",
+  title: "Innflow — Hotel operations platform",
+  description: "Front desk, reservations, housekeeping, rates and billing for independent hotels, in one place.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen bg-background text-foreground flex overflow-x-hidden`}>
+      <head>
+        {/* Apply the saved theme before paint to avoid a flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("innflow-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.add(d?"dark":"light")}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className={`${inter.className} min-h-screen text-[14px]`}>
         <ThemeProvider>
           <AuthProvider>
-            <Shell>{children}</Shell>
+            <ToastProvider>
+              <HotelProvider>
+                <UIProvider>
+                  <Shell>{children}</Shell>
+                </UIProvider>
+              </HotelProvider>
+            </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -1,18 +1,19 @@
-import React from "react";
+import { cn } from "@/lib/utils";
 
-interface SkeletonProps {
-  className?: string;
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn("animate-pulse rounded-md bg-muted", className)} />;
 }
 
-/**
- * A simple, reusable Skeleton primitive.
- * It uses Tailwind's `animate-pulse` to create a rhythmic "ghost" effect
- * and a neutral gray-200 / gray-800 background.
- */
-export function Skeleton({ className = "" }: SkeletonProps) {
+export function PageSkeleton() {
   return (
-    <div 
-      className={`animate-pulse rounded-md bg-surface-200 dark:bg-surface-800/50 ${className}`} 
-    />
+    <div className="space-y-6">
+      <Skeleton className="h-8 w-56" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+      <Skeleton className="h-72" />
+    </div>
   );
 }
